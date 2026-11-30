@@ -1,0 +1,4 @@
+Name,Section,Contribution
+"DE GUENO, Jacqui Danielle",S40,"Core data models (SpireMap, Node, Config), procedural MapGenerator (crossing prevention & spawn constraints), and MapValidator."
+"DEMIAR, Chezka Nicole",S40,"[What this member did]Graph interface, AdjacencyListGraph, AdjacencyMatrixGraph, and DFS/BFS traversal logic (PathFinder, Objective, Route)."
+"GERONIMO, Patrick",S40,"Bonus weighted traversal (Dijkstra, BudgetSearch, EdgeWeights), Benchmark timing, SVG/HTML/Text renderers, Main integration, and SpireTest suite."
