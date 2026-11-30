@@ -1,7 +1,0 @@
-## Member contributions
-
-| Name | Contribution |
-| --- | --- |
-| [De Gueno, Jacqui Danielle ] | [Assigned Files (src/spire/):Config.java (CLI flag parsing: --seed, --rows, --prob, etc.), NodeType.java, Node.java, SpireMap.java (Core data models), MapGenerator.java (Random map generation with crossing-edge prevention, spawn weights, and no-repeat constraints) and MapValidator.java (Independent rule verification: reachability from F1 to F12, edge validity)] |
-| [Demiar, Chezka Nicole] | [Graph.java (Common interface for graph operations), AdjacencyListGraph.java & AdjacencyMatrixGraph.java (Dual representations), Objective.java & Route.java (Search goals and path tracking models), PathFinder.java, DepthFirstSearch.java, and BreadthFirstSearch.java (DFS & BFS implementations for max treasure, max mystery, min/max enemies)] |
-| [Geronimo, Patrick] | [EdgeWeights.java, Dijkstra.java, BudgetSearch.java (Bonus weighted edges, 2-column penalty, exact-cost 18 budget seed finder), Benchmark.java (Median runtime calculation comparing Adjacency List vs. Matrix), TextRenderer.java, SvgRenderer.java, HtmlReport.java, Members.java (Console output, .txt/.csv exports, map.svg, and report.html), Main.java (Co-owned/integrated at the end to tie CLI flow, searches, and rendering together), test/spire/SpireTest.java (Unit tests & brute-force verification suite)] |
