@@ -6,6 +6,12 @@ import java.util.stream.Collectors;
 /** Plain-text versions of the tables, used for the console and the output files. */
 public final class TextRenderer {
 
+    /** How many route steps are printed on one line before the route wraps. */
+    private static final int STEPS_PER_LINE = 4;
+
+    /** The matrix columns are printed in blocks of this many, to make rows easier to follow. */
+    private static final int MATRIX_GROUP = 5;
+
     private TextRenderer() { }
 
     /** Requirement 2: which type of node was generated at which position (top floor first). */
@@ -45,22 +51,56 @@ public final class TextRenderer {
         return out.toString();
     }
 
+    /**
+     * Compact adjacency matrix for the console: '1' is an edge, '.' is no edge, one character
+     * per cell, so a 75-node map fits in about 95 characters instead of wrapping.
+     * Column numbers are written vertically above the grid (tens digit on top, ones below).
+     * The full-size version is still saved as adjacency_matrix.csv.
+     */
     public static String adjacencyMatrix(SpireMap map) {
         int[][] matrix = map.adjacencyMatrix();
-        int width = String.valueOf(map.size() - 1).length() + 1;
-        StringBuilder out = new StringBuilder(" ".repeat(width));
-        for (int v = 0; v < map.size(); v++) {
-            out.append(String.format("%" + width + "d", v));
-        }
-        out.append('\n');
-        for (int u = 0; u < map.size(); u++) {
-            out.append(String.format("%" + width + "d", u));
-            for (int v = 0; v < map.size(); v++) {
-                out.append(String.format("%" + width + "d", matrix[u][v]));
+        int n = map.size();
+        int idDigits = String.valueOf(n - 1).length();
+        int labelWidth = idDigits + 1;                       // "n" plus the digits of the id
+        String indent = " ".repeat(labelWidth + 2);          // same width as "n12 |"
+        StringBuilder out = new StringBuilder();
+
+        // Column numbers, written top to bottom (e.g. 12 -> '1' above '2').
+        for (int place = idDigits - 1; place >= 0; place--) {
+            out.append(indent);
+            for (int v = 0; v < n; v++) {
+                out.append(gap(v)).append(digitAt(v, place));
             }
             out.append('\n');
         }
+
+        // One line per node: its label, then its row of the matrix.
+        for (int u = 0; u < n; u++) {
+            out.append(String.format("%" + labelWidth + "s |", "n" + u));
+            for (int v = 0; v < n; v++) {
+                out.append(gap(v)).append(matrix[u][v] == 1 ? '1' : '.');
+            }
+            out.append('\n');
+        }
+        out.append("Row = from node, column = to node.  1 = edge, . = no edge.\n");
         return out.toString();
+    }
+
+    /** A space before every MATRIX_GROUP-th column (but not before column 0). */
+    private static String gap(int column) {
+        return column > 0 && column % MATRIX_GROUP == 0 ? " " : "";
+    }
+
+    /** The digit of {@code number} at the given place (0 = ones, 1 = tens, ...); blank for leading zeros. */
+    private static char digitAt(int number, int place) {
+        int divisor = 1;
+        for (int i = 0; i < place; i++) {
+            divisor *= 10;
+        }
+        if (place > 0 && number < divisor) {
+            return ' ';
+        }
+        return (char) ('0' + (number / divisor) % 10);
     }
 
     /** The adjacency matrix as CSV, with node ids as row and column headers. */
@@ -94,19 +134,30 @@ public final class TextRenderer {
         return out.toString();
     }
 
+    /**
+     * A route, wrapped after every STEPS_PER_LINE nodes so no node is ever cut in half.
+     * Continuation lines are indented by four spaces.
+     */
     public static String path(SpireMap map, List<Integer> ids) {
-        return ids.stream()
-                .map(id -> describe(map.node(id)))
-                .collect(Collectors.joining(" -> "));
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < ids.size(); i++) {
+            if (i > 0) {
+                out.append(i % STEPS_PER_LINE == 0 ? " ->\n    " : " -> ");
+            }
+            out.append(describe(map.node(ids.get(i))));
+        }
+        return out.toString();
     }
 
-    /** Path with the weight of each step written between the nodes. */
+    /** Path with the weight of each step written between the nodes, wrapped the same way. */
     public static String weightedPath(SpireMap map, List<Integer> ids, EdgeWeights weights) {
         StringBuilder out = new StringBuilder(describe(map.node(ids.get(0))));
         for (int i = 1; i < ids.size(); i++) {
             Node from = map.node(ids.get(i - 1));
             Node to = map.node(ids.get(i));
-            out.append(" -(").append(weights.weight(from, to)).append(")-> ").append(describe(to));
+            out.append(" -(").append(weights.weight(from, to)).append(")->");
+            out.append(i % STEPS_PER_LINE == 0 ? "\n    " : " ");
+            out.append(describe(to));
         }
         return out.toString();
     }
