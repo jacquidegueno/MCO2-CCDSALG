@@ -1,4 +1,4 @@
-# CCDSALG/GDDASGO MCO2: Slay the Spire Map Traversal
+# CCDSALG MCO2: Slay the Spire Map Traversal
 
 ## Group
 
@@ -20,9 +20,6 @@ an adjacency matrix, and uses depth-first and breadth-first search to find:
 
 Bonus: weighted edges and the cheapest route (Dijkstra), with a cost budget of 18.
 
-## Requirements
-
-JDK 17 or newer. No external libraries.
 
 ## How to run
 
